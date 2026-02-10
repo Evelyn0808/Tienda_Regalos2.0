@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mickey Regalos | Flores Eternas</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background-color: #fff0f5; color: #555; }
+        .top-bar { background-color: #ffb7c5; color: white; padding: 10px; text-align: right; font-weight: bold; }
+        .top-bar a { color: white; text-decoration: none; margin-left: 15px; }
+        
+        header { background: white; padding: 20px; text-align: center; border-bottom: 5px solid #bce0fd; }
+        .logo-container img { height: 160px; width: auto; display: block; margin: 0 auto; }
+        .brand-name { font-family: 'Comic Sans MS', sans-serif; color: #ff8fa3; font-size: 3em; margin: 10px 0 0 0; text-transform: uppercase; text-shadow: 2px 2px 0px #ffe4e1; }
+        
+        .search-wrapper { max-width: 400px; margin: 0 auto; display: flex; }
+        .search-wrapper input { width: 100%; padding: 12px; border: 2px solid #bce0fd; border-radius: 25px 0 0 25px; outline: none; }
+        .search-wrapper button { background: #bce0fd; color: #555; border: none; padding: 0 25px; border-radius: 0 25px 25px 0; cursor: pointer; font-weight: bold; }
+        
+        nav { background-color: #fff; padding: 15px 0; text-align: center; margin-top: 10px; border-bottom: 1px solid #eee; }
+        nav a { 
+            color: #888; 
+            text-decoration: none; 
+            margin: 0 15px; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        nav a:hover { color: #ffb7c5; transform: scale(1.1); display: inline-block; }
+        
+        .banner { background: linear-gradient(to right, #ff9a9e, #fad0c4); color: white; padding: 60px; text-align: center; margin-bottom: 30px; }
+        
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+        
+        .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s; text-align: center; padding-bottom: 20px; border: 1px solid #ffe4e1; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(255,183,197,0.3); }
+        .card img { width: 100%; height: 300px; object-fit: cover; background-color: #fce4ec; cursor: zoom-in; }
+        
+        .card h3 { color: #444; font-size: 1.2em; margin: 15px 0 5px 0; }
+        .card p { color: #888; font-size: 0.9em; padding: 0 10px; }
+        .price { color: #ff6f91; font-size: 1.5em; font-weight: bold; display: block; margin: 10px 0; }
+        .btn-ws { background-color: #25D366; color: white; padding: 10px 25px; text-decoration: none; border-radius: 20px; font-weight: bold; display: inline-block; transition: 0.3s; }
+        .btn-ws:hover { transform: scale(1.05); }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); }
+        .modal-content { margin: auto; display: block; width: 80%; max-width: 700px; max-height: 90vh; object-fit: contain; margin-top: 5vh; border-radius: 10px; animation: zoom 0.6s; }
+        @keyframes zoom { from {transform:scale(0)} to {transform:scale(1)} }
+        .close { position: absolute; top: 15px; right: 35px; color: #f1f1f1; font-size: 40px; font-weight: bold; transition: 0.3s; cursor: pointer; }
+        .close:hover { color: #bbb; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <span>📍 <a href="https://maps.app.goo.gl/qHGCYruBVZYLZoHa9" target="_blank">Ver Ubicación en Mapa</a></span>
+        <a href="https://wa.me/593986169849">📞 0986169849</a>
+    </div>
+
+    <header>
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Mickey" onerror="this.style.display='none'">
+            <h1 class="brand-name">Mickey Regalos</h1>
+        </div>
+        <div class="search-wrapper">
+            <input type="text" id="inputBusqueda" placeholder="Buscar...">
+            <button onclick="buscarRegalo()">BUSCAR</button>
+        </div>
+    </header>
+
+    <nav>
+        <a onclick="filtrar('todo')">Todo</a>
+        <a onclick="filtrar('ramo')">Ramos y Detalles</a>
+    </nav>
+
+    <div class="banner">
+        <h2>🌹 Flores Eternas & Detalles 🌹</h2>
+        <p>Regala amor que nunca se marchita</p>
+    </div>
+
+    <div class="container">
+        <div class="grid" id="contenedorRegalos">
+            {% for p in productos %}
+            <div class="card">
+                <img src="{{ url_for('static', filename=p.imagen) }}" alt="{{ p.nombre }}" onclick="ampliarImagen(this)">
+                <h3>{{ p.nombre }}</h3>
+                <p>{{ p.detalle }}</p>
+                <span class="price">${{ p.precio }}0</span>
+                <a href="https://wa.me/593986169849?text=Hola Mickey Regalos, quiero el {{ p.nombre }}" class="btn-ws" target="_blank">Pedir por WhatsApp</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div id="miVisor" class="modal">
+        <span class="close" onclick="cerrarVisor()">&times;</span>
+        <img class="modal-content" id="imgGrande">
+    </div>
+
+    <script>
+        function filtrar(categoria) {
+            let input = document.getElementById('inputBusqueda');
+            if (categoria === 'todo') {
+                input.value = '';
+            } else {
+                input.value = categoria;
+            }
+            buscarRegalo();
+        }
+
+        function buscarRegalo() {
+            let texto = document.getElementById('inputBusqueda').value;
+            fetch(`/buscar?q=${texto}`)
+            .then(response => response.json())
+            .then(data => {
+                const contenedor = document.getElementById('contenedorRegalos');
+                contenedor.innerHTML = '';
+                if (data.length === 0) {
+                    contenedor.innerHTML = '<p style="text-align:center; width:100%; font-size:1.2em;">No encontramos productos con ese nombre :(</p>';
+                    return;
+                }
+                data.forEach(p => {
+                    contenedor.innerHTML += `
+                    <div class="card">
+                        <img src="/static/${p.imagen}" alt="${p.nombre}" onclick="ampliarImagen(this)">
+                        <h3>${p.nombre}</h3>
+                        <p>${p.detalle}</p>
+                        <span class="price">$${p.precio.toFixed(2)}</span>
+                        <a href="https://wa.me/593986169849?text=Hola, quiero el ${p.nombre}" class="btn-ws" target="_blank">Pedir por WhatsApp</a>
+                    </div>`;
+                });
+            });
+        }
+
+        function ampliarImagen(imgPeque) {
+            var visor = document.getElementById("miVisor");
+            var imgGrande = document.getElementById("imgGrande");
+            visor.style.display = "block";
+            imgGrande.src = imgPeque.src;
+        }
+
+        function cerrarVisor() {
+            document.getElementById("miVisor").style.display = "none";
+        }
+    </script>
+</body>
+</html>
